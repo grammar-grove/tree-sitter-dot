@@ -1,183 +1,87 @@
 module.exports = grammar({
-  name: 'dot',
+  name: "dot",
 
-  extras: $ => [
-    /\s|\r?\n/,
-    $.comment,
-    $.preproc,
-  ],
+  extras: ($) => [/\s|\r?\n/, $.comment, $.preproc],
 
-  word: $ => $.identifier,
+  word: ($) => $.identifier,
 
   rules: {
-    source_file: $ => seq(
-      optional(
-        alias(ignoreCase('strict'), 'strict'),
-      ),
-      choice(
-        alias(ignoreCase('graph'), 'graph'),
-        alias(ignoreCase('digraph'), 'digraph'),
-      ),
-      optional(field('id', $.id)),
-      field('block', $.block),
-    ),
-
-    block: $ => seq(
-      '{',
-      optional($.stmt_list),
-      '}',
-    ),
-
-    stmt_list: $ => repeat1(
+    source_file: ($) =>
       seq(
-        $._stmt,
-        optional(';'),
+        optional(alias(ignoreCase("strict"), "strict")),
+        choice(alias(ignoreCase("graph"), "graph"), alias(ignoreCase("digraph"), "digraph")),
+        optional(field("id", $.id)),
+        field("block", $.block),
       ),
-    ),
 
-    _stmt: $ => choice(
-      $.subgraph,
-      $.node_stmt,
-      $.edge_stmt,
-      $.attr_stmt,
-      $.attribute,
-    ),
+    block: ($) => seq("{", optional($.stmt_list), "}"),
 
-    subgraph: $ => seq(
-      optional(
-        seq(
-          alias(ignoreCase('subgraph'), 'subgraph'),
-          optional(field('id', $.id)),
-        ),
-      ),
-      field('block', $.block),
-    ),
+    stmt_list: ($) => repeat1(seq($._stmt, optional(";"))),
 
-    node_stmt: $ => seq(
-      $.node_id,
-      optional($.attr_list),
-    ),
+    _stmt: ($) => choice($.subgraph, $.node_stmt, $.edge_stmt, $.attr_stmt, $.attribute),
 
-    edge_stmt: $ => seq(
-      choice(
-        $.node_id,
-        $.subgraph,
-      ),
-      repeat1(
-        seq(
-          $.edgeop,
-          choice(
-            $.node_id,
-            $.subgraph,
-          ),
-        ),
-      ),
-      optional($.attr_list),
-    ),
-
-    attr_stmt: $ => seq(
-      choice(
-        alias(ignoreCase('graph'), 'graph'),
-        alias(ignoreCase('node'), 'node'),
-        alias(ignoreCase('edge'), 'edge'),
-      ),
-      $.attr_list,
-    ),
-
-    node_id: $ => seq(
-      $.id,
-      optional($.port),
-    ),
-
-    port: $ => seq(
-      alias(':', $.operator),
-      $.id,
-      optional(
-        seq(
-          alias(':', $.operator),
-          $.id,
-        )
-      ),
-    ),
-
-    attr_list: $ => repeat1(
+    subgraph: ($) =>
       seq(
-        '[',
-        optional($._a_list),
-        ']',
+        optional(seq(alias(ignoreCase("subgraph"), "subgraph"), optional(field("id", $.id)))),
+        field("block", $.block),
       ),
-    ),
 
-    _a_list: $ => repeat1(seq(
-      $.attribute,
-      optional(choice(';', ',')),
-    )),
+    node_stmt: ($) => seq($.node_id, optional($.attr_list)),
 
-    attribute: $ => seq(
-      field('name', $.id),
-      alias('=', $.operator),
-      field('value', $.id),
-    ),
+    edge_stmt: ($) =>
+      seq(choice($.node_id, $.subgraph), repeat1(seq($.edgeop, choice($.node_id, $.subgraph))), optional($.attr_list)),
 
-    id: $ => choice(
-      $.identifier,
-      $.number_literal,
-      $.html_string,
+    attr_stmt: ($) =>
       seq(
-        $.string_literal,
-        repeat(seq(
-          alias('+', $.operator),
-          $.string_literal,
-        )),
-      ),
-    ),
-
-    identifier: _ => /[_\p{XID_Start}][_\p{XID_Continue}]*/,
-
-    number_literal: _ => /-?(\.[0-9]+|[0-9]+(\.[0-9]*)?)/,
-
-    string_literal: _ => seq(
-      '"',
-      /([^"\\]+|\\.)*"/,
-    ),
-
-    html_string: $ => seq(
-      '<',
-      optional(alias($._html_internal, $.html_internal)),
-      '>',
-    ),
-
-    _html_internal: $ => repeat1(
-      choice(
-        /[^<>]+/,
-        seq(
-          '<',
-          optional($._html_internal),
-          '>',
+        choice(
+          alias(ignoreCase("graph"), "graph"),
+          alias(ignoreCase("node"), "node"),
+          alias(ignoreCase("edge"), "edge"),
         ),
+        $.attr_list,
       ),
-    ),
 
-    edgeop: _ => choice('->', '--'),
+    node_id: ($) => seq($.id, optional($.port)),
 
-    comment: _ => token(
+    port: ($) => seq(alias(":", $.operator), $.id, optional(seq(alias(":", $.operator), $.id))),
+
+    attr_list: ($) => repeat1(seq("[", optional($._a_list), "]")),
+
+    _a_list: ($) => repeat1(seq($.attribute, optional(choice(";", ",")))),
+
+    attribute: ($) => seq(field("name", $.id), alias("=", $.operator), field("value", $.id)),
+
+    id: ($) =>
       choice(
-        seq('//', /.*/),
-        seq(
-            '/*',
-            /[^*]*\*+([^/*][^*]*\*+)*/,
-            '/',
-        ),
+        $.identifier,
+        $.number_literal,
+        $.html_string,
+        seq($.string_literal, repeat(seq(alias("+", $.operator), $.string_literal))),
       ),
-    ),
 
-    preproc: _ => seq('#', /.*/),
-  }
+    identifier: (_) => /[_\p{XID_Start}][_\p{XID_Continue}]*/,
+
+    number_literal: (_) => /-?(\.[0-9]+|[0-9]+(\.[0-9]*)?)/,
+
+    string_literal: (_) => seq('"', /([^"\\]+|\\.)*"/),
+
+    html_string: ($) => seq("<", optional(alias($._html_internal, $.html_internal)), ">"),
+
+    _html_internal: ($) => repeat1(choice(/[^<>]+/, seq("<", optional($._html_internal), ">"))),
+
+    edgeop: (_) => choice("->", "--"),
+
+    comment: (_) => token(choice(seq("//", /.*/), seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/"))),
+
+    preproc: (_) => seq("#", /.*/),
+  },
 });
 
 function ignoreCase(word) {
-    return new RegExp(
-      word.split('')
-        .map(char => `[${char}${char.toUpperCase()}]`)
-        .join(''))
+  return new RegExp(
+    word
+      .split("")
+      .map((char) => `[${char}${char.toUpperCase()}]`)
+      .join(""),
+  );
 }

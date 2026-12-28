@@ -1,0 +1,27 @@
+{
+  "$schema": "https://tree-sitter.github.io/tree-sitter/assets/schemas/config.schema.json",
+  "grammars": [
+    {
+      "name": "dot",
+      "camelcase": "Dot",
+      "scope": "source.dot",
+      "file-types": ["dot", "gv"],
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "DOT grammar for tree-sitter",
+    "authors": [
+      {
+        "name": "rydesun",
+        "email": "rydesun@gmail.com"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/grammar-grove/tree-sitter-dot"
+    }
+  }
+}

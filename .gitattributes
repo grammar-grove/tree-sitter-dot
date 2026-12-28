@@ -1,4 +1,9 @@
-* text eol=lf
+* text=auto eol=lf
 
-/src/** linguist-generated
-/binding.gyp linguist-detectable=false
+src/*.json linguist-generated
+src/parser.c linguist-generated
+src/tree_sitter/* linguist-generated
+
+# Corpus inputs keep their exact line endings. ~keep
+test/corpus/*.txt -text
+test/corpus/syntax_crlf.txt text eol=crlf

@@ -1,13 +1,36 @@
 # tree-sitter-dot
 
-[![Test](https://github.com/rydesun/tree-sitter-dot/actions/workflows/test.yaml/badge.svg)](https://github.com/rydesun/tree-sitter-dot/actions/workflows/test.yaml)
+[![CI](https://github.com/grammar-grove/tree-sitter-dot/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-dot/actions/workflows/ci.yml)
 
-DOT grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter).
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for [Graphviz DOT](https://graphviz.org/doc/info/lang.html), maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-This project is related to [Graphviz](https://graphviz.org/) DOT,
-which is a graph description language.
-It should not be confused with dotfiles.
+## Origin
 
-## Reference
+Forked from [rydesun/tree-sitter-dot](https://github.com/rydesun/tree-sitter-dot) and detached from its fork network. Upstream changes are
+merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-[https://graphviz.org/doc/info/lang.html](https://graphviz.org/doc/info/lang.html)
+## Use
+
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
+
+## Develop
+
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
+```
+
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
+
+## License
+
+[MIT](LICENSE), with the upstream authors' copyright retained.

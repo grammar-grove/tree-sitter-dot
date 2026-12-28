@@ -223,11 +223,13 @@
   {
     "type": "preproc",
     "named": true,
+    "extra": true,
     "fields": {}
   },
   {
     "type": "source_file",
     "named": true,
+    "root": true,
     "fields": {
       "block": {
         "multiple": false,
@@ -355,7 +357,8 @@
   },
   {
     "type": "comment",
-    "named": true
+    "named": true,
+    "extra": true
   },
   {
     "type": "digraph",
